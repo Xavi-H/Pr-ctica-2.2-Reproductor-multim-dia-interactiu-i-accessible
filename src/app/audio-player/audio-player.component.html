@@ -1,24 +1,103 @@
-<section class="bg-black px-6 py-50">
-  <h2 class="mb-10 text-center text-2xl font-light uppercase tracking-[0.25em] text-slate-300 drop-shadow-[0_0_8px_rgba(186,214,255,0.35)]">Àudio</h2>
-
-  <article class="reproductor mx-auto max-w-xl rounded-lg border border-slate-700/60 bg-zinc-950 p-6 text-center">
-    <h3 id="titol-audio" class="mb-2 text-lg font-light uppercase tracking-widest text-slate-300">
-      {{ pista.titol }}
-    </h3>
-    <p class="mb-5 text-sm leading-relaxed text-slate-400">
-      {{ pista.descripcio }}
+<section class="bg-black px-6 py-24 sm:py-32">
+  <div class="mx-auto max-w-2xl">
+    <h2 class="mb-3 text-center text-2xl font-light uppercase tracking-[0.25em] text-slate-300">
+      Reproductor d'àudio
+    </h2>
+    <p class="mb-10 text-center text-sm text-slate-400">
+      Llista de reproducció · Hollow Knight
     </p>
 
-    <!--
-      controls: botons natius de reproducció, volum i progrés
-      sense autoplay: l'usuari decideix quan sona
-      El navegador prova les <source> en ordre: primer OGG (pesa menys), després MP3 (compatible amb tot)
-      El text final només es veu si el navegador no suporta <audio>
-    -->
-    <audio controls aria-labelledby="titol-audio">
-      <source src="/audio/{{ pista.nom }}.ogg" type="audio/ogg">
-      <source src="/audio/{{ pista.nom }}.mp3" type="audio/mpeg">
-      El teu navegador no admet àudio HTML5.
-    </audio>
-  </article>
+    <article class="rounded-lg border border-slate-700/60 bg-zinc-950 p-5 text-slate-200 shadow-xl sm:p-7">
+      <div class="mb-6 text-center">
+        <p class="mb-2 text-xs uppercase tracking-[0.2em] text-slate-500">
+          Pista {{ indexPista() + 1 }} de {{ pistes.length }}
+        </p>
+        <h3 class="mb-2 text-lg font-light uppercase tracking-widest text-slate-200">
+          {{ pistaActual().titol }}
+        </h3>
+        <p class="text-sm text-slate-400">{{ pistaActual().descripcio }}</p>
+      </div>
+
+      <audio
+        #reproductor
+        class="w-full"
+        [src]="pistaActual().src"
+        preload="metadata"
+        (loadeddata)="quanCarregaDades()"
+        (play)="quanComenca()"
+        (pause)="quanPausa()"
+        (ended)="quanAcaba()"
+        (error)="quanHiHaError()"
+        aria-label="Reproductor d'àudio de Hollow Knight">
+        El teu navegador no admet àudio HTML5.
+      </audio>
+
+      <div class="mt-5 flex flex-wrap justify-center gap-3">
+        <button
+          type="button"
+          class="rounded border border-slate-600 px-4 py-2 text-sm hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-300"
+          (click)="anterior()"
+          aria-label="Reproduir la pista anterior">
+          Anterior
+        </button>
+
+        @if (reproduint()) {
+          <button
+            type="button"
+            class="rounded border border-slate-500 bg-slate-800 px-5 py-2 text-sm hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-300"
+            (click)="pausar()">
+            Pausar
+          </button>
+        } @else {
+          <button
+            type="button"
+            class="rounded border border-slate-500 bg-slate-800 px-5 py-2 text-sm hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-300"
+            (click)="reproduir()">
+            Reproduir
+          </button>
+        }
+
+        <button
+          type="button"
+          class="rounded border border-slate-600 px-4 py-2 text-sm hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-300"
+          (click)="seguent()"
+          aria-label="Reproduir la pista següent">
+          Següent
+        </button>
+      </div>
+
+      <div class="mt-8">
+        <h4 class="mb-3 text-xs uppercase tracking-[0.2em] text-slate-500">Llista de reproducció</h4>
+        <ol class="space-y-2">
+          @for (pista of pistes; track pista.titol; let i = $index) {
+            <li>
+              <button
+                type="button"
+                class="flex w-full items-center justify-between gap-3 rounded border px-4 py-3 text-left text-sm transition hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-300"
+                [class.border-slate-500]="indexPista() === i"
+                [class.bg-slate-800]="indexPista() === i"
+                [class.border-slate-800]="indexPista() !== i"
+                [attr.aria-current]="indexPista() === i ? 'true' : null"
+                (click)="seleccionarPista(i)">
+                <span>{{ i + 1 }}. {{ pista.titol }}</span>
+                @if (indexPista() === i) {
+                  <span class="text-xs text-slate-300">Pista activa</span>
+                }
+              </button>
+            </li>
+          }
+        </ol>
+      </div>
+
+      @if (carregant()) {
+        <p class="mt-5 text-center text-sm text-slate-400" role="status">Carregant la pista...</p>
+      }
+
+      @if (errorCarrega()) {
+        <p class="mt-5 rounded border border-red-500/60 bg-red-950/40 p-3 text-center text-sm text-red-200" role="alert">
+          No s'ha pogut carregar o reproduir aquesta pista. Comprova que el fitxer existeix i prova una altra pista.
+        </p>
+      }
+    </article>
+  </div>
 </section>
