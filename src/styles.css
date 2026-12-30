@@ -1,0 +1,95 @@
+@import 'tailwindcss';
+
+
+/* Indicador de focus visible per a la navegació amb teclat (WCAG). */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+audio:focus-visible,
+video:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid #ffd54a;
+  outline-offset: 3px;
+}
+
+/* Tasca 3: disseny responsive de la capçalera i del menú de navegació. */
+
+/* El vídeo i els reproductors no han de provocar desbordament horitzontal. */
+.reproductor video,
+.reproductor audio {
+  display: block;
+  max-width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.reproductor video {
+  height: auto;
+}
+
+/* Tauletes i pantalles mitjanes: capçalera en columna i menú adaptable. */
+@media (max-width: 900px) {
+  .site-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.25rem;
+  }
+
+  .site-header-brand {
+    justify-content: center;
+  }
+
+  .site-header nav {
+    width: 100%;
+  }
+
+  .site-header-links {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem 2rem;
+  }
+}
+
+/* Mòbils: marca centrada i enllaços distribuïts en dues columnes. */
+@media (max-width: 600px) {
+  .site-header {
+    padding: 1rem;
+    gap: 1rem;
+  }
+
+  .site-header-brand {
+    flex-direction: column;
+    gap: 0.5rem;
+    text-align: center;
+  }
+
+  .site-header-brand p {
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+  }
+
+  .site-header-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    padding: 0;
+  }
+
+  .site-header-links li {
+    min-width: 0;
+    text-align: center;
+  }
+
+  .site-header-links a {
+    display: block;
+    padding: 0.5rem 0.25rem;
+    font-size: 0.7rem;
+    overflow-wrap: anywhere;
+  }
+
+  main {
+    min-width: 0;
+  }
+}

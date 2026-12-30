@@ -1,0 +1,31 @@
+<section class="bg-black px-6 py-12">
+  <h2 class="mb-10 text-center text-2xl font-light uppercase tracking-[0.25em] text-slate-300 drop-shadow-[0_0_8px_rgba(186,214,255,0.35)]">Vídeo</h2>
+
+  <article class="reproductor mx-auto max-w-3xl rounded-lg border border-slate-700/60 bg-zinc-950 p-6 text-center">
+    <h3 id="titol-video" class="mb-2 text-lg font-light uppercase tracking-widest text-slate-300">{{ video.titol }}</h3>
+    <p class="mb-5 text-sm leading-relaxed text-slate-400">{{ video.descripcio }}</p>
+
+    <button
+      type="button"
+      (click)="enfocarVideo()"
+      class="mb-5 rounded border border-slate-500 px-4 py-2 text-sm text-slate-200 transition hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-200"
+    >
+      Anar al reproductor
+    </button>
+
+    <video
+      #videoRef
+      tabindex="0"
+      aria-labelledby="titol-video"
+      controls
+      preload="metadata"
+      poster="/imatges/panteon-400.webp"
+      width="640"
+      height="360"
+    >
+      <source src="/video/videoHK.mp4" type="video/mp4">
+      <source src="/video/videoHK.webm" type="video/webm">
+      El teu navegador no admet vídeos HTML5.
+    </video>
+  </article>
+</section>

@@ -1,0 +1,118 @@
+<section class="bg-black px-4 py-12 sm:px-6">
+  <div class="mx-auto max-w-4xl rounded-lg border border-slate-700/60 bg-zinc-950 p-4 text-slate-200 shadow-xl sm:p-6">
+    <h2 class="mb-2 text-center text-xl font-light uppercase tracking-[0.2em] text-slate-200 sm:text-2xl">Reproductor de vídeo</h2>
+    <p class="mb-6 text-center text-sm text-slate-400">Hollow Knight · Reproductor personalitzat</p>
+
+    <video
+      #videoPlayer
+      class="aspect-video w-full rounded bg-black"
+      preload="metadata"
+      poster="/imatges/panteon-400.webp"
+      aria-label="Vídeo de Hollow Knight"
+      (loadedmetadata)="carregarDurada(videoPlayer)"
+      (timeupdate)="actualitzarTemps(videoPlayer)"
+      (play)="reproduint.set(true)"
+      (pause)="enPausa()"
+      (ended)="enFinalitzar()"
+      (error)="enError()">
+      <source src="/video/Coliseo.mp4" type="video/mp4">
+      <track kind="captions" src="/video/videoHK-ca.vtt" srclang="ca" label="Català">
+      El teu navegador no admet vídeos HTML5.
+    </video>
+
+    @if (momentActual(); as moment) {
+      <aside class="mt-4 rounded border border-sky-700/60 bg-sky-950/40 p-4" aria-live="polite">
+        <h3 class="font-semibold text-sky-200">{{ moment.titol }}</h3>
+        <p class="mt-1 text-sm text-slate-200">{{ moment.text }}</p>
+      </aside>
+    }
+
+    @if (preguntaMostrada()) {
+      <section class="mt-4 rounded border border-amber-600/70 bg-amber-950/40 p-4" role="dialog" aria-modal="true" aria-labelledby="titol-pregunta">
+        <h3 id="titol-pregunta" class="font-semibold text-amber-200">Pregunta sobre el vídeo</h3>
+        <p class="mt-2 text-sm">Superaré la prova (coliseu)?</p>
+        <div class="mt-3 grid gap-2">
+          @for (opcio of opcionsPregunta; track opcio.valor) {
+            <label class="flex cursor-pointer items-center gap-2 rounded border border-slate-700 p-2 text-sm hover:bg-slate-800">
+              <input type="radio" name="resposta-video" [value]="opcio.valor" [checked]="resposta() === opcio.valor" (change)="seleccionarResposta(opcio.valor)">
+              {{ opcio.text }}
+            </label>
+          }
+        </div>
+        @if (missatgeResposta()) {
+          <p class="mt-3 text-sm" aria-live="polite">{{ missatgeResposta() }}</p>
+        }
+        <button type="button" class="mt-3 rounded border border-amber-500 px-4 py-2 text-sm disabled:opacity-50" [disabled]="!respostaCorrecta()" (click)="continuarDespresPregunta()">
+          Continuar reproducció
+        </button>
+      </section>
+    }
+
+    <section class="mt-5 rounded border border-slate-700/60 p-4" aria-label="Capítols del vídeo">
+      <h3 class="mb-3 text-sm font-semibold uppercase tracking-wider text-slate-300">Capítols</h3>
+      <div class="flex flex-wrap gap-2">
+        @for (capitol of capitols; track capitol.nom) {
+          <button type="button" class="rounded border border-slate-600 px-3 py-2 text-sm hover:bg-slate-800" (click)="anarACapitol(capitol.temps)">
+            {{ capitol.nom }} · {{ formatarTemps(capitol.temps) }}
+          </button>
+        }
+      </div>
+    </section>
+
+    <div class="mt-5 space-y-4" aria-label="Controls personalitzats del vídeo">
+      <div class="flex items-center gap-3 text-sm tabular-nums">
+        <span>{{ formatarTemps(tempsActual()) }}</span>
+        <input
+          class="min-w-0 flex-1 accent-slate-300"
+          type="range" min="0" [max]="durada() || 0" step="0.1"
+          [value]="tempsActual()"
+          [disabled]="durada() === 0"
+          aria-label="Progrés de reproducció"
+          (input)="canviarTemps($any($event.target).value)">
+        <span>{{ formatarTemps(durada()) }}</span>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        @if (reproduint()) {
+          <button type="button" class="rounded border border-slate-600 px-4 py-2 hover:bg-slate-800" (click)="pausar()">Pausar</button>
+        } @else {
+          <button type="button" class="rounded border border-slate-600 px-4 py-2 hover:bg-slate-800" (click)="reproduir()">Reproduir</button>
+        }
+        <button type="button" class="rounded border border-slate-600 px-4 py-2 hover:bg-slate-800" (click)="reiniciar()">Reiniciar</button>
+        <button type="button" class="rounded border border-slate-600 px-4 py-2 hover:bg-slate-800" (click)="alternarSilenci()">
+          {{ silenciat() ? 'Activar so' : 'Silenciar' }}
+        </button>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <label class="flex flex-col gap-2 text-sm">
+          <span>Volum: {{ percentatgeVolum() }}%</span>
+          <input type="range" min="0" max="1" step="0.05" [value]="volum()" aria-label="Volum" (input)="canviarVolum($any($event.target).value)">
+        </label>
+        <label class="flex flex-col gap-2 text-sm">
+          <span>Velocitat de reproducció</span>
+          <select class="rounded border border-slate-600 bg-zinc-900 px-3 py-2" [value]="velocitat()" aria-label="Velocitat de reproducció" (change)="canviarVelocitat($any($event.target).value)">
+            <option value="0.5">0,5×</option>
+            <option value="0.75">0,75×</option>
+            <option value="1">1× (normal)</option>
+            <option value="1.25">1,25×</option>
+            <option value="1.5">1,5×</option>
+            <option value="2">2×</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="text-center">
+        <button type="button" class="rounded border border-slate-600 px-4 py-2 text-sm hover:bg-slate-800" [attr.aria-pressed]="subtitolsActius()" (click)="alternarSubtitols()">
+          {{ subtitolsActius() ? 'Desactivar subtítols' : 'Activar subtítols' }}
+        </button>
+      </div>
+
+      @if (errorCarrega()) {
+        <p class="rounded border border-red-500/60 bg-red-950/40 p-3 text-center text-sm text-red-200" role="alert">
+          No s'ha pogut carregar o reproduir el vídeo. Comprova que el fitxer multimèdia existeix.
+        </p>
+      }
+    </div>
+  </div>
+</section>

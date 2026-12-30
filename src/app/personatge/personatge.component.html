@@ -1,0 +1,23 @@
+<section class="bg-black px-6 py-12">
+  <h2 class="mb-10 text-center text-2xl font-light uppercase tracking-[0.25em] text-slate-300 drop-shadow-[0_0_8px_rgba(186,214,255,0.35)]">
+    Personatges Principals
+  </h2>
+
+  <div class="mx-auto grid max-w-6xl grid-cols-1 justify-items-center gap-8 sm:grid-cols-2 lg:grid-cols-3">
+    @for (personatge of personatges; track personatge.nom) {
+      <app-personatge-card
+        [personatge]="personatge"
+        (seleccionat)="mostrarPersonatge($event)"
+      />
+    }
+  </div>
+
+  @if (personatgeSeleccionat(); as seleccionat) {
+    <div class="mx-auto mt-10 max-w-2xl rounded-lg border border-slate-500 bg-zinc-900 p-6 text-center" aria-live="polite">
+      <h3 class="mb-2 text-xl font-light uppercase tracking-widest text-slate-200">
+        Personatge seleccionat: {{ seleccionat.nom }}
+      </h3>
+      <p class="text-sm text-slate-400">{{ seleccionat.descripcio }}</p>
+    </div>
+  }
+</section>
